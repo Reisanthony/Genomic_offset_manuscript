@@ -1,0 +1,428 @@
+
+R version 4.2.2 (2022-10-31) -- "Innocent and Trusting"
+Copyright (C) 2022 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> # R script to run hierarchical models for NABA butterfly data
+> # Load  libraries
+> 
+> library(rstan)       
+Loading required package: StanHeaders
+
+rstan version 2.32.6 (Stan version 2.32.2)
+
+For execution on a local, multicore CPU with excess RAM we recommend calling
+options(mc.cores = parallel::detectCores()).
+To avoid recompilation of unchanged Stan programs, we recommend calling
+rstan_options(auto_write = TRUE)
+For within-chain threading using `reduce_sum()` or `map_rect()` Stan functions,
+change `threads_per_chain` option:
+rstan_options(threads_per_chain = 1)
+
+> rstan_options(auto_write = TRUE)                    
+> options(mc.cores = parallel::detectCores())         
+> library(bayesplot)   
+This is bayesplot version 1.12.0
+- Online documentation and vignettes at mc-stan.org/bayesplot
+- bayesplot theme set to bayesplot::theme_default()
+   * Does _not_ affect other ggplot2 plots
+   * See ?bayesplot_theme_set for details on theme setting
+> #library(rstanarm)   
+> library(maps)       
+> 
+> # Helper function
+> # Standardize a numeric vector: mean = 0, sd = 1
+> stand <- function(x = NA) {
++   (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE)
++ }
+> 
+> # Preprocess NABA data
+> naba <- read.csv("fourthData.csv", header = TRUE)
+> 
+> # NABA doesn't add zeros when they don't find a species at a site during a visit.
+> # so i added zeros to years where they visited but didn't count(find) that species at that
+> 
+> # Fill in zero counts for species not observed in a visited year
+> fullnaba <- data.frame()
+> 
+> for (i in 1:length(unique(naba$site))) {
++   site_data <- naba[naba$site %in% unique(naba$site)[i],]
++   visited_years <- unique(site_data$year)
++   site_species <- unique(site_data$sp)
++ 
++   # Expand grid over visited years and observed species
++   expanded <- expand.grid(site = unique(naba$site)[i], sp   = site_species, year = visited_years)
++ 
++   combined <- merge(expanded, site_data, by = c("site", "sp", "year"), all.x = TRUE)
++ 
++   # Fill site-year constant variables (lat/long, date, etc.)
++   cstvar <- c("fullDate", "state", "lat", "long", "hours", "date")
++ 
++   for (j in 1:length(cstvar)) {
++     v <- cstvar[j]
++     combined[[v]] <- ave(combined[[v]], combined$site, combined$year, FUN = function(x) x[!is.na(x)][1])
++   }
++ 
++   # Replace missing counts with 0 (true non-detections)
++   combined$count[is.na(combined$count)] <- 0
++ 
++   # Append to full dataset
++   fullnaba <- rbind(fullnaba, combined)
++ }
+> 
+> fullnaba$site <- as.character(fullnaba$site)
+> 
+> # Filter for Lycaeides
+> fullnaba <- fullnaba[fullnaba$sp %in% c("Lycaeides idas", "Lycaeides melissa"), ]
+> 
+> # Remove sites monitored < 10 years
+> #site_years <- sapply(unique(fullnaba$site), function(s) length(unique(fullnaba$year[fullnaba$site == s])))
+> #mima <- data.frame(site = names(site_years), n_years = as.numeric(site_years))
+> mima<- matrix(NA, length(unique(fullnaba$site)), 2)
+> for (i in 1:length(unique(fullnaba$site))){
++   sit <- fullnaba[fullnaba$site %in% unique(fullnaba$site)[i], ]
++   mima[i,1] <- as.character(unique(sit$site))
++   mima[i,2] <- length(unique(sit$year))
++ }
+> mima <- as.data.frame(mima)
+> colnames(mima) <- c("site", "n_years")
+> mima$n_years <- as.numeric(mima$n_years)
+> mima
+                                          site n_years
+1                                BidwellParkCA       9
+2                                DardenellesCA      27
+3            GiantSequoiaNationalMonumentSouth      14
+4                          GrandCanyonSouthRim       2
+5                     LavaBedsNationalMonument      10
+6                                  LosAlamosNM      18
+7                           MountBadenPowellCA      15
+8                                  MountLassen      12
+9                                 MountPinosCA       1
+10                               MountShastaCA       6
+11                  NorthForkKernRiverValleyCA      16
+12                         SanJuanCapistranoCA      16
+13                                   SantaFeNM      18
+14                  SequoiaNationalForestSouth       7
+15                            SilverwoodLakeCA       6
+16                              SouthLakeTahoe       1
+17                             SpringervilleAZ       1
+18                                     YrekaCA       7
+19                                  YubaPassCA      18
+20                                   AshlandOR       5
+21                              BrowderRidgeOR      17
+22             CascadeSiskiyouNationalMonument       7
+23                              KlamathFallsOR       5
+24                                  SnowPeakOR       7
+25                               FortCollinsCO      16
+26                                    GilpinCo      40
+27                             HighLineCanalCO      30
+28             PaoniaReservoirGunnisonCountyCO       6
+29              SugariteCanyonNMLakeDorotheyCO       7
+30                        YosemiteNationalPark       7
+31              CalWoodOutdoorLearningCenterCO      33
+32     CottonwoodPassGunnisonChaffeeCountiesCO       7
+33                               FiveValleysMT      19
+34                 GilpinCounty(uppercircle)CO       4
+35                                 GlenHavenCO       3
+36                      HallValleyParkCountyCO       6
+37                 KeblerPassEricksonSpringsCO       4
+38                        LittleBlueMountainCO       2
+39                    MaroonLakePitkinCountyCO       6
+40                       MortonElrodMemorialMT      19
+41                          PioneerMountainsMT       2
+42  RattlesnakeJacksatSkinGulchLarimerCountyCO       3
+43                           RioArribaCountyNM       1
+44                 RockyMountainNationalParkCO      18
+45                   RooseveltNationalForestCO      21
+46                           RubyCreekValleyMT       1
+47                        SouthernGravelliesMT       4
+48                 UpperGallinasRiverWatershed       7
+49                WestonPassLakeParkCountiesCO       6
+50                     YellowstoneNationalPark      15
+51                            BeartoothButteWY      21
+52                               BryceCanyonUT      13
+53                          ChiefJosephHighway       6
+54                               FourCornersWY       1
+55                                 GrouseCreek       2
+56           LostCreekGrandTetonNationalParkWY       3
+57                             SanpeteCountyUT       1
+58                               SiskiyouCrest       1
+59                    SnowyRangeAlbanyCountyWY       4
+60                             LoryStateParkCO       1
+61                                CheyenneWYCO       5
+62                           BlackfootValleyMT       4
+63                                BoiseFrontID      28
+64                                   RavalliMT       4
+65                               SevenDevilsID      12
+66                                ChumstickMtn      27
+67     LittlePendOreilleNationalWildlifeRefuge       4
+68                              MethowValleyWA       5
+69                                  MetoliusOR      29
+70                   ChatfieldNaturePreserveCO      10
+71                              MedicineLakeMT       3
+72                     ButterbredtJawboneKelso       4
+73                  SouthForkKernRiverValleyCA       8
+74                        NorthWarnerMountains       5
+75                                 BennetHills       5
+76                                      Berger       5
+77             GraysLakeNationalWildlifeRefuge       5
+78                                      Helena       1
+79                                  JarbidgeNV       3
+80                               KingstonCreek       3
+81                             MagicMountainID      10
+82                                   MonarchMT       6
+83                             MountHarrisonID       7
+84                         PleasantviewHillsID       6
+85                          SublettMountainsID       6
+86                              TrapperCreekID      10
+87                           LookoutMountainWA       3
+88                                    OchocoOR      26
+89                                   RedCanyon       8
+90                              TetonBasinIDWY       4
+91                                    OvandoMT       1
+92                                    UtopiaOR       3
+93               CamasNationalWildlifeRefugeID      14
+94                                  HagermanID       4
+95                               LaidlawParkID       6
+96            MinidokaNationalWildlifeRefugeID      18
+97                                 OphirCanyon       4
+98                              WhiteMountains      11
+99                               AikenCanyonCO       1
+100          GoodingCityofRocksNationalReserve       4
+101                             TenmileCreekMT       3
+102                             LaSalMountains       1
+103                            MetoliusOR(old)       1
+104                       GoodingCityofRocksID       7
+105                                   SalmonID       2
+106                     LincolnCaneRidgeWestMT       1
+107                                   MPGRanch       5
+108                        SapphireMountainsMT       2
+109                       CastleRocksStatePark       1
+110                           RoxboroughParkCO       1
+111                             BentonCountyWA       4
+112                         CratersoftheMoonID       1
+> fullnaba <- fullnaba[fullnaba$site %in% mima$site[mima$n_years >= 10], ]
+> 
+> # Using both species as one
+> # Aggregate counts by site-year
+> lc_fullnaba <- aggregate(count ~ site + year + fullDate + state + lat + long + hours + date, data = fullnaba, sum, na.rm = TRUE)
+> 
+> # Remove sites with <5 individuals observed in at least 5 years
+> stKeep <- names(which(tapply(lc_fullnaba$count, lc_fullnaba$site, function(x) sum(x >= 5)) >= 5))
+> lc_fullnaba <- lc_fullnaba[lc_fullnaba$site %in% stKeep, ]
+> 
+> # Prepare data for Stan
+> bb <- as.matrix(cbind(stand(lc_fullnaba$year), stand(lc_fullnaba$date), stand(lc_fullnaba$hours)))
+> D <- list(
++   X = bb,
++   N = nrow(bb),        
++   K = ncol(bb),        
++   S = length(unique(lc_fullnaba$site)),
++   y = lc_fullnaba$count,
++   ss = as.numeric(as.factor(lc_fullnaba$site))
++ )
+> 
+> # Fit hierarchical model in Stan
+> fit <- stan("lycaeides_naba_model_fit.stan", data = D, iter = 20000, warmup = 10000)
+
+SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 1).
+
+SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 2).
+Chain 1: 
+Chain 1: Gradient evaluation took 0.000281 seconds
+Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 2.81 seconds.
+Chain 1: Adjust your expectations accordingly!
+Chain 1: 
+Chain 1: 
+
+SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 3).
+Chain 1: Iteration:     1 / 20000 [  0%]  (Warmup)
+Chain 2: 
+Chain 2: Gradient evaluation took 0.00028 seconds
+Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 2.8 seconds.
+Chain 2: Adjust your expectations accordingly!
+Chain 2: 
+Chain 2: 
+
+SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 4).
+Chain 2: Iteration:     1 / 20000 [  0%]  (Warmup)
+Chain 3: 
+Chain 3: Gradient evaluation took 0.000274 seconds
+Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 2.74 seconds.
+Chain 3: Adjust your expectations accordingly!
+Chain 3: 
+Chain 3: 
+Chain 3: Iteration:     1 / 20000 [  0%]  (Warmup)
+Chain 4: 
+Chain 4: Gradient evaluation took 0.000262 seconds
+Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 2.62 seconds.
+Chain 4: Adjust your expectations accordingly!
+Chain 4: 
+Chain 4: 
+Chain 4: Iteration:     1 / 20000 [  0%]  (Warmup)
+Chain 2: Iteration:  2000 / 20000 [ 10%]  (Warmup)
+Chain 3: Iteration:  2000 / 20000 [ 10%]  (Warmup)
+Chain 4: Iteration:  2000 / 20000 [ 10%]  (Warmup)
+Chain 1: Iteration:  2000 / 20000 [ 10%]  (Warmup)
+Chain 2: Iteration:  4000 / 20000 [ 20%]  (Warmup)
+Chain 3: Iteration:  4000 / 20000 [ 20%]  (Warmup)
+Chain 4: Iteration:  4000 / 20000 [ 20%]  (Warmup)
+Chain 1: Iteration:  4000 / 20000 [ 20%]  (Warmup)
+Chain 2: Iteration:  6000 / 20000 [ 30%]  (Warmup)
+Chain 3: Iteration:  6000 / 20000 [ 30%]  (Warmup)
+Chain 4: Iteration:  6000 / 20000 [ 30%]  (Warmup)
+Chain 1: Iteration:  6000 / 20000 [ 30%]  (Warmup)
+Chain 2: Iteration:  8000 / 20000 [ 40%]  (Warmup)
+Chain 3: Iteration:  8000 / 20000 [ 40%]  (Warmup)
+Chain 1: Iteration:  8000 / 20000 [ 40%]  (Warmup)
+Chain 4: Iteration:  8000 / 20000 [ 40%]  (Warmup)
+Chain 2: Iteration: 10000 / 20000 [ 50%]  (Warmup)
+Chain 2: Iteration: 10001 / 20000 [ 50%]  (Sampling)
+Chain 1: Iteration: 10000 / 20000 [ 50%]  (Warmup)
+Chain 1: Iteration: 10001 / 20000 [ 50%]  (Sampling)
+Chain 4: Iteration: 10000 / 20000 [ 50%]  (Warmup)
+Chain 4: Iteration: 10001 / 20000 [ 50%]  (Sampling)
+Chain 3: Iteration: 10000 / 20000 [ 50%]  (Warmup)
+Chain 3: Iteration: 10001 / 20000 [ 50%]  (Sampling)
+Chain 2: Iteration: 12000 / 20000 [ 60%]  (Sampling)
+Chain 1: Iteration: 12000 / 20000 [ 60%]  (Sampling)
+Chain 3: Iteration: 12000 / 20000 [ 60%]  (Sampling)
+Chain 4: Iteration: 12000 / 20000 [ 60%]  (Sampling)
+Chain 2: Iteration: 14000 / 20000 [ 70%]  (Sampling)
+Chain 1: Iteration: 14000 / 20000 [ 70%]  (Sampling)
+Chain 3: Iteration: 14000 / 20000 [ 70%]  (Sampling)
+Chain 4: Iteration: 14000 / 20000 [ 70%]  (Sampling)
+Chain 2: Iteration: 16000 / 20000 [ 80%]  (Sampling)
+Chain 1: Iteration: 16000 / 20000 [ 80%]  (Sampling)
+Chain 3: Iteration: 16000 / 20000 [ 80%]  (Sampling)
+Chain 4: Iteration: 16000 / 20000 [ 80%]  (Sampling)
+Chain 2: Iteration: 18000 / 20000 [ 90%]  (Sampling)
+Chain 1: Iteration: 18000 / 20000 [ 90%]  (Sampling)
+Chain 3: Iteration: 18000 / 20000 [ 90%]  (Sampling)
+Chain 4: Iteration: 18000 / 20000 [ 90%]  (Sampling)
+Chain 2: Iteration: 20000 / 20000 [100%]  (Sampling)
+Chain 2: 
+Chain 2:  Elapsed Time: 104.34 seconds (Warm-up)
+Chain 2:                126.588 seconds (Sampling)
+Chain 2:                230.928 seconds (Total)
+Chain 2: 
+Chain 1: Iteration: 20000 / 20000 [100%]  (Sampling)
+Chain 3: Iteration: 20000 / 20000 [100%]  (Sampling)
+Chain 1: 
+Chain 1:  Elapsed Time: 107.428 seconds (Warm-up)
+Chain 1:                126.882 seconds (Sampling)
+Chain 1:                234.31 seconds (Total)
+Chain 1: 
+Chain 3: 
+Chain 3:  Elapsed Time: 107.943 seconds (Warm-up)
+Chain 3:                126.36 seconds (Sampling)
+Chain 3:                234.303 seconds (Total)
+Chain 3: 
+Chain 4: Iteration: 20000 / 20000 [100%]  (Sampling)
+Chain 4: 
+Chain 4:  Elapsed Time: 107.914 seconds (Warm-up)
+Chain 4:                126.582 seconds (Sampling)
+Chain 4:                234.496 seconds (Total)
+Chain 4: 
+> 
+> # Inspect results
+> #print(fit, digits = 2)
+> #traceplot(fit, par = "beta")
+> #mcmc_dens(fit)
+> #mcmc_acf(fit)
+> 
+> # Check for divergent transitions
+> #sampler_params <- get_sampler_params(fit, inc_warmup = FALSE)
+> #sapply(sampler_params, function(x) sum(x[, "divergent__"]))
+> 
+> # Energy diagnostic plot
+> #mcmc_nuts_energy(as.matrix(fit))
+> 
+> # Posterior predictive checks
+> #pp_check(fit, fun = "dens_overlay")
+> #pp_check(fit)
+> 
+> 
+> # Extract and summarize site-level effects
+> st <- sort(unique(lc_fullnaba$site))
+> betas <- extract(fit, "beta")[[1]]
+> all_beta <- apply(betas[,,1], 2, quantile, probs = c(.5, 0.05, 0.95))
+> beta <- all_beta[1, ]
+> site_effects <- data.frame(site = st, beta = beta)
+> 
+> # Merge with site coordinates
+> naba_lc <- unique(lc_fullnaba[, c("lat", "long", "site")])
+> naba_lc <- naba_lc[!duplicated(naba_lc$site), ]
+> lc_naba_beta <- merge(naba_lc, site_effects, by = "site")
+> lc_naba_beta <- merge(lc_naba_beta, mima, by.x = "site", by.y = "site")
+> 
+> # Plot beta vs number of years monitored
+> plot(lc_naba_beta$n_years, lc_naba_beta$beta,
++      xlab = "Number of years monitored",
++      ylab = "Regression coefficient",
++      pch = 19)
+> cor(lc_naba_beta$n_years, lc_naba_beta$beta)
+[1] 0.08572645
+> 
+> # Save 
+> save(lc_naba_beta, file = "lycaeides_naba_beta.RData")
+> 
+> # ---------------------------
+> # Map beta values by site
+> # ---------------------------
+> pdf("lycaeides_naba_beta.pdf")
+> 
+> # Color points based on beta value
+> bet_vals <- lc_naba_beta$beta
+> bet_vals[is.na(bet_vals)] <- 0
+> reds <- colorRampPalette(c("white", "red"))(100)
+> greens <- colorRampPalette(c("white", "green"))(100)
+> 
+> point_colors <- sapply(bet_vals, function(b) {
++   if (b < 0) {
++     idx <- ceiling((1 - (b - min(bet_vals[b < 0])) / diff(range(bet_vals[b < 0]))) * 99) + 1
++     reds[idx]
++   } else if (b > 0) {
++     idx <- ceiling((b - min(bet_vals[b > 0])) / diff(range(bet_vals[b > 0])) * 99) + 1
++     greens[idx]
++   } else {
++     "white"
++   }
++ })
+> 
+> # Plot U.S. states of interest
+> xlim <- c(-125, -102)
+> ylim <- c(30, 53)
+> plot(NA, xlim = xlim, ylim = ylim, type = "n", axes = FALSE, xlab = "", ylab = "")
+> states <- c("Arizona","California","Colorado","Idaho","Montana","New Mexico","Nevada","Oregon","Utah","Washington","Wyoming")
+> for (st in states) {
++   map("state", st, fill = TRUE, col = "gray98", add = TRUE)
++ }
+> 
+> # Plot sites
+> points(lc_naba_beta$long, lc_naba_beta$lat, pch = 25, bg = point_colors, col = "black", lwd = 0.75, cex = 1)
+> box(col = "gray30")
+> 
+> dev.off()
+pdf 
+  2 
+> 
+> 
+> 
+> proc.time()
+   user  system elapsed 
+952.736   1.200 256.507 

@@ -1,0 +1,10 @@
+# Ignore this large file types anywhere in the directory
+*.vcf
+*.vcf.gz
+*.bam
+*.sam
+*.RData
+*.out
+*.rdat
+*.txt
+baypass/baypass_public/

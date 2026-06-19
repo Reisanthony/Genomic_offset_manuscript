@@ -1,0 +1,65 @@
+
+R version 4.2.2 (2022-10-31) -- "Innocent and Trusting"
+Copyright (C) 2022 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> # libraries
+> library(elevatr)
+elevatr v0.99.0 NOTE: Version 0.99.0 of 'elevatr' uses 'sf' and 'terra'.  Use 
+of the 'sp', 'raster', and underlying 'rgdal' packages by 'elevatr' is being 
+deprecated; however, get_elev_raster continues to return a RasterLayer.  This 
+will be dropped in future versions, so please plan accordingly.
+> library(sf)
+Linking to GEOS 3.7.2, GDAL 3.0.4, PROJ 6.3.2; sf_use_s2() is TRUE
+> 
+> # Demographic data
+> 
+> # LTREB sites: site ID, longitude, latitude, demographic trend (beta)
+> load("../demographic_analysis/lycaeides_ltreb_beta.RData")
+> 
+> # NABA sites: site ID, longitude, latitude, demographic trend (beta)
+> load("../demographic_analysis/lycaeides_naba_beta.RData")
+> 
+> # Combine demographic datasets into a single data frame
+> dem <- rbind(lc_ltreb_beta, lc_naba_beta[, c(1, 2, 3, 4)])
+> dem <- dem[!duplicated(dem$site), ]
+> 
+> # Coordinates 
+> coords <- dem[, c(3, 2)]
+> colnames(coords) <- c("x", "y")
+> 
+> # Extracting the elevation data 
+> elev <- get_elev_point(locations = coords, prj = "+proj=longlat +datum=WGS84")
+Downloading point elevations:
+Note: Elevation units are in meters
+> elevation <- elev$elevation
+> dem$Elevation <- elevation
+> 
+> # file
+> write.csv(dem, "lycaeides_dem_sites_beta_coordinates_and_elevation.csv", row.names = FALSE)
+> 
+> # For upload to ClimateDT 
+> # format: ID, Latitude, Longitude, and Elevation
+> dem_elevation <- dem[, c(1, 2, 3, 5)]
+> write.csv(dem_elevation, "lycaeides_dem_sites_beta_coordinates_and_elevation_for_climatedt.csv", row.names = FALSE)
+> 
+> 
+> 
+> 
+> proc.time()
+   user  system elapsed 
+  1.853   0.270  16.518 

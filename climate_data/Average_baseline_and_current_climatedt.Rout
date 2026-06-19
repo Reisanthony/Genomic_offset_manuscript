@@ -1,0 +1,267 @@
+
+R version 4.2.2 (2022-10-31) -- "Innocent and Trusting"
+Copyright (C) 2022 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> #Baseline time period (1961-1990)
+> cldt_ref <- read.csv("climatedt_1961_1990.csv")
+> cldt_ref <- cldt_ref[, c("ID", "Longitude", "Latitude",
++                         "Elevation", "Year", paste0("bio", 1:19))]
+> 
+> sites <- unique(cldt_ref$ID)
+> sites <- sites[order(sites)]
+> dim(cldt_ref) 
+[1] 870  24
+> colnames(cldt_ref)
+ [1] "ID"        "Longitude" "Latitude"  "Elevation" "Year"      "bio1"     
+ [7] "bio2"      "bio3"      "bio4"      "bio5"      "bio6"      "bio7"     
+[13] "bio8"      "bio9"      "bio10"     "bio11"     "bio12"     "bio13"    
+[19] "bio14"     "bio15"     "bio16"     "bio17"     "bio18"     "bio19"    
+> 
+> #calculating avergae climate across yyears for each site
+> climatedt_ref <- c()
+> for (i in 1:length(sites)) {
++ 
++   st <- which(cldt_ref$ID == sites[i])
++   #excluding sites and year column
++   climdt_ref <- cldt_ref[st, !(colnames(cldt_ref) %in% c("ID", "Year"))]
++   climdt_ref <- apply(climdt_ref, 2, mean)
++   climdt_ref <- as.data.frame(t(climdt_ref))
++   climdt_ref <- cbind(ID = sites[i], climdt_ref)
++   climatedt_ref <-rbind(climatedt_ref, climdt_ref)
++ 
++ }
+> 
+> summary(climatedt_ref)
+      ID              Longitude         Latitude       Elevation   
+ Length:29          Min.   :-122.4   Min.   :37.36   Min.   :1077  
+ Class :character   1st Qu.:-120.1   1st Qu.:39.32   1st Qu.:1979  
+ Mode  :character   Median :-118.2   Median :41.77   Median :2273  
+                    Mean   :-115.3   Mean   :41.56   Mean   :2280  
+                    3rd Qu.:-110.7   3rd Qu.:43.58   3rd Qu.:2755  
+                    Max.   :-107.1   Max.   :45.43   Max.   :3417  
+      bio1             bio2            bio3            bio4       
+ Min.   :-3.043   Min.   :10.30   Min.   :26.58   Min.   : 716.0  
+ 1st Qu.: 1.087   1st Qu.:11.56   1st Qu.:30.45   1st Qu.: 831.3  
+ Median : 2.147   Median :11.90   Median :31.76   Median : 867.6  
+ Mean   : 3.414   Mean   :12.11   Mean   :32.61   Mean   : 869.5  
+ 3rd Qu.: 6.437   3rd Qu.:12.62   3rd Qu.:35.63   3rd Qu.: 909.8  
+ Max.   :13.220   Max.   :14.06   Max.   :38.36   Max.   :1060.8  
+      bio5            bio6              bio7            bio8        
+ Min.   :18.06   Min.   :-21.130   Min.   :32.43   Min.   :-8.1700  
+ 1st Qu.:21.48   1st Qu.:-16.413   1st Qu.:36.04   1st Qu.:-3.0700  
+ Median :23.31   Median :-14.107   Median :37.52   Median : 0.6333  
+ Mean   :24.23   Mean   :-13.133   Mean   :37.36   Mean   : 0.4822  
+ 3rd Qu.:26.33   3rd Qu.: -9.467   3rd Qu.:38.58   3rd Qu.: 3.6233  
+ Max.   :32.37   Max.   : -3.423   Max.   :42.28   Max.   :10.9100  
+      bio9            bio10            bio11             bio12       
+ Min.   :-7.880   Min.   : 8.987   Min.   :-13.473   Min.   : 222.7  
+ 1st Qu.: 1.500   1st Qu.:12.177   1st Qu.: -9.393   1st Qu.: 500.4  
+ Median : 7.430   Median :13.580   Median : -7.443   Median : 719.9  
+ Mean   : 7.051   Mean   :14.529   Mean   : -6.485   Mean   : 801.1  
+ 3rd Qu.:12.883   3rd Qu.:16.780   3rd Qu.: -3.400   3rd Qu.: 968.9  
+ Max.   :18.383   Max.   :23.607   Max.   :  3.227   Max.   :1727.5  
+     bio13            bio14            bio15            bio16        
+ Min.   : 46.16   Min.   : 1.050   Min.   : 50.26   Min.   :  93.36  
+ 1st Qu.:110.81   1st Qu.: 3.170   1st Qu.: 57.53   1st Qu.: 230.57  
+ Median :149.19   Median : 5.623   Median : 78.55   Median : 314.75  
+ Mean   :183.80   Mean   :10.230   Mean   : 77.47   Mean   : 382.78  
+ 3rd Qu.:193.92   3rd Qu.:17.167   3rd Qu.: 96.67   3rd Qu.: 396.88  
+ Max.   :510.49   Max.   :32.163   Max.   :114.06   Max.   :1054.61  
+     bio17            bio18            bio19       
+ Min.   : 17.43   Min.   : 25.49   Min.   : 29.64  
+ 1st Qu.: 26.93   1st Qu.: 56.49   1st Qu.:142.16  
+ Median : 57.46   Median :110.81   Median :210.24  
+ Mean   : 70.65   Mean   :117.60   Mean   :265.18  
+ 3rd Qu.:109.27   3rd Qu.:165.87   3rd Qu.:258.62  
+ Max.   :188.53   Max.   :270.49   Max.   :787.63  
+> dim(climatedt_ref)
+[1] 29 23
+> 
+> 
+> 
+> 
+> 
+> 
+> #Current time period (1991-2020)
+> cldt_cur <- read.csv("climatedt_1991_2020.csv")
+> cldt_cur <- cldt_cur[, c("ID", "Longitude", "Latitude",
++                         "Elevation", "Year", paste0("bio", 1:19))]
+> sites <- unique(cldt_cur$ID)
+> sites <- sites[order(sites)]
+> dim(cldt_cur) 
+[1] 870  24
+> colnames(cldt_cur)
+ [1] "ID"        "Longitude" "Latitude"  "Elevation" "Year"      "bio1"     
+ [7] "bio2"      "bio3"      "bio4"      "bio5"      "bio6"      "bio7"     
+[13] "bio8"      "bio9"      "bio10"     "bio11"     "bio12"     "bio13"    
+[19] "bio14"     "bio15"     "bio16"     "bio17"     "bio18"     "bio19"    
+> 
+> #calculating avergae climate across yyears for each site
+> climatedt_cur <- c()
+> for (i in 1:length(sites)) {
++ 
++   st <- which(cldt_cur$ID == sites[i])
++   #excluding sites and year column
++   climdt_cur <- cldt_cur[st, !(colnames(cldt_cur) %in% c("ID", "Year"))]
++   climdt_cur <- apply(climdt_cur, 2, mean)
++   climdt_cur <- as.data.frame(t(climdt_cur))
++   climdt_cur <- cbind(ID = sites[i], climdt_cur)
++   climatedt_cur <-rbind(climatedt_cur, climdt_cur)
++ 
++ }
+> 
+> summary(climatedt_cur)
+      ID              Longitude         Latitude       Elevation   
+ Length:29          Min.   :-122.4   Min.   :37.36   Min.   :1077  
+ Class :character   1st Qu.:-120.1   1st Qu.:39.32   1st Qu.:1979  
+ Mode  :character   Median :-118.2   Median :41.77   Median :2273  
+                    Mean   :-115.3   Mean   :41.56   Mean   :2280  
+                    3rd Qu.:-110.7   3rd Qu.:43.58   3rd Qu.:2755  
+                    Max.   :-107.1   Max.   :45.43   Max.   :3417  
+      bio1             bio2            bio3            bio4       
+ Min.   :-2.510   Min.   :10.44   Min.   :27.52   Min.   : 711.4  
+ 1st Qu.: 1.753   1st Qu.:11.50   1st Qu.:30.69   1st Qu.: 833.6  
+ Median : 2.810   Median :11.78   Median :32.06   Median : 867.6  
+ Mean   : 4.138   Mean   :11.81   Mean   :32.63   Mean   : 866.7  
+ 3rd Qu.: 6.900   3rd Qu.:12.15   3rd Qu.:34.67   3rd Qu.: 913.0  
+ Max.   :14.173   Max.   :13.25   Max.   :37.71   Max.   :1044.5  
+      bio5            bio6              bio7            bio8        
+ Min.   :18.75   Min.   :-19.717   Min.   :31.64   Min.   :-8.6633  
+ 1st Qu.:21.96   1st Qu.:-14.980   1st Qu.:35.19   1st Qu.:-3.9867  
+ Median :23.98   Median :-12.463   Median :36.83   Median : 1.0733  
+ Mean   :24.76   Mean   :-11.653   Mean   :36.41   Mean   : 0.2263  
+ 3rd Qu.:26.68   3rd Qu.: -8.333   3rd Qu.:37.41   3rd Qu.: 2.8833  
+ Max.   :32.82   Max.   : -1.847   Max.   :41.68   Max.   :10.6633  
+      bio9            bio10            bio11             bio12       
+ Min.   :-7.450   Min.   : 9.437   Min.   :-12.693   Min.   : 231.5  
+ 1st Qu.: 5.673   1st Qu.:13.013   1st Qu.: -8.570   1st Qu.: 495.7  
+ Median :10.670   Median :14.230   Median : -6.573   Median : 714.9  
+ Mean   : 9.825   Mean   :15.289   Mean   : -5.682   Mean   : 795.3  
+ 3rd Qu.:15.270   3rd Qu.:17.613   3rd Qu.: -2.503   3rd Qu.: 945.5  
+ Max.   :21.250   Max.   :24.633   Max.   :  4.180   Max.   :1743.9  
+     bio13            bio14            bio15            bio16        
+ Min.   : 47.21   Min.   : 1.073   Min.   : 45.66   Min.   :  99.38  
+ 1st Qu.:114.35   1st Qu.: 2.430   1st Qu.: 50.94   1st Qu.: 234.08  
+ Median :145.50   Median : 4.900   Median : 74.89   Median : 306.84  
+ Mean   :185.34   Mean   :11.291   Mean   : 76.88   Mean   : 382.47  
+ 3rd Qu.:186.43   3rd Qu.:20.950   3rd Qu.: 99.51   3rd Qu.: 384.70  
+ Max.   :547.41   Max.   :39.907   Max.   :117.50   Max.   :1062.88  
+     bio17             bio18            bio19       
+ Min.   :  9.873   Min.   : 13.26   Min.   : 32.93  
+ 1st Qu.: 20.600   1st Qu.: 28.93   1st Qu.:143.76  
+ Median : 35.903   Median : 53.63   Median :230.02  
+ Mean   : 61.571   Mean   : 93.26   Mean   :299.07  
+ 3rd Qu.:103.650   3rd Qu.:146.20   3rd Qu.:290.13  
+ Max.   :182.227   Max.   :249.23   Max.   :931.30  
+> dim(climatedt_cur)
+[1] 29 23
+> 
+> 
+> 
+> climatedt_1961_1990 <- climatedt_ref
+> climatedt_1991_2020 <- climatedt_cur
+> 
+> 
+> 
+> # Standardize climate variables for baseline and current periods
+> # Baseline climate data (1961–1990)
+> climatedt_1961_1990_scaled_no_id <- scale(climatedt_1961_1990[, 2:23])
+> 
+> climatedt_1961_1990_scaled <- data.frame(
++   ID = climatedt_1961_1990$ID,
++   climatedt_1961_1990_scaled_no_id
++ )
+> 
+> # Save scaling parameters for reproducibility
+> # This ensures the same centering and scaling are applied to other datasets
+> scale_climatedt_1961_1990  <- attr(climatedt_1961_1990_scaled_no_id, "scaled:scale")
+> center_climatedt_1961_1990 <- attr(climatedt_1961_1990_scaled_no_id, "scaled:center")
+> 
+> # Apply the baseline scaling parameters to current climate data (1991–2020)
+> # This keeps the baseline and current data on the same standardized scale
+> climatedt_1991_2020_scaled_no_id <- scale(
++   climatedt_1991_2020[, 2:23],
++   center = center_climatedt_1961_1990,
++   scale  = scale_climatedt_1961_1990
++ )
+> 
+> climatedt_1991_2020_scaled <- data.frame(
++   ID = climatedt_1991_2020$ID,
++   climatedt_1991_2020_scaled_no_id
++ )
+> 
+> # Multivariate climate distance between baseline (1961–1990)
+> #  and current (1991–2020) climate conditions for each genomic site.
+> 
+> # Climate distance is calculated as the Euclidean distance in standardized
+> # bioclimatic space and is intended as a climate-only comparator to
+> # genomic offset estimates.
+> 
+> 
+>  
+> 
+> # SELECT BIOCLIMATIC PREDICTORS
+> clim_vars <- paste0("bio", c(10, 13, 15))
+> # EXTRACT BASELINE AND CURRENT CLIMATE MATRICES
+> # Baseline climate (1961–1990)
+> clim_baseline <- climatedt_1961_1990_scaled[, clim_vars]
+> colnames(clim_baseline) <- c("bbio10", "bbio13", "bbio15")
+> 
+> # Current climate (1991–2020)
+> clim_current <- climatedt_1991_2020_scaled[, clim_vars]
+> colnames(clim_current) <- c("cbio10", "cbio13", "cbio15")
+> 
+> 
+> # EXTRACT SITE METADATA
+> # Population ID, geographic coordinates, and elevation
+> real_coords <- climatedt_1961_1990[, c("ID", "Longitude", "Latitude", "Elevation")]
+> 
+> 
+> # COMBINE METADATA AND CLIMATE DATA
+> bc_climate <- cbind(
++   real_coords,
++   clim_baseline,
++   clim_current
++ )
+> 
+> 
+> # COMPUTE EUCLIDEAN CLIMATE DISTANCE
+> # Euclidean distance in standardized bioclimatic space between baseline
+> # and current climate conditions
+> bc_climate$euclid_dist <- sqrt(
++   (bc_climate$bbio10 - bc_climate$cbio10)^2 +
++   (bc_climate$bbio13 - bc_climate$cbio13)^2 +
++   (bc_climate$bbio15 - bc_climate$cbio15)^2
++ )
+> 
+> 
+> # SAVE 
+> # Save cleaned climate data
+> save(climatedt_1961_1990, climatedt_1991_2020,
++  climatedt_1961_1990_scaled, climatedt_1991_2020_scaled,
++  scale_climatedt_1961_1990, center_climatedt_1961_1990, 
++  bc_climate,
++  file = "Average_baseline_and_current_climatedt.RData")
+> 
+> 
+> 
+> 
+> 
+> proc.time()
+   user  system elapsed 
+  0.342   0.035   0.476 

@@ -1,0 +1,199 @@
+
+R version 4.2.2 (2022-10-31) -- "Innocent and Trusting"
+Copyright (C) 2022 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> # Variable selection using ordiR2step() in Redundancy Analysis (RDA)
+> 
+> # package
+> library(vegan)  
+Loading required package: permute
+Loading required package: lattice
+> 
+> # Genetic and climate data 
+> # snp_clean: allele frequency matrix (populations × SNPs)
+> load("../genetic_data/clean_allele_frequency_estimates.RData")
+> 
+> # climatedt_1961_1990_scaled: scaled baseline climate dataset
+> load("Average_baseline_and_current_climatedt.RData")
+> 
+> # Select Bioclimatic variables 1–19 (columns 41 to 59 of the dataset)
+> # These are commonly used environmental predictors in ecological genomics
+> climdat_clean <- climatedt_1961_1990_scaled[, 41:59]
+> 
+> 
+> # Fit RDA models
+> 
+> # Null model:
+> #   SNP variation explained by no environmental variables.
+> #   This forms the baseline for stepwise model selection.
+> RDA0 <- rda(snp_clean ~ 1, climdat_clean)
+> 
+> # Full model:
+> #   SNP variation explained by all climate predictors.
+> #   Used as the upper limit for variable selection.
+> RDAfull <- rda(snp_clean ~ ., data = climdat_clean)
+> 
+> 
+> # Stepwise model selection (forward selection based on adjusted R² and pvalue)
+> # ordiR2step performs constrained ordination model selection by adding
+> # climate variables one-by-one (or removing them), optimizing adjusted R².
+> 
+> mod <- ordiR2step(
++   RDA0,          
++   RDAfull,       
++   Pin = 0.01,
++   R2permutations = 1000,
++   R2scope = TRUE,
++   trace = TRUE
++ )
+Step: R2.adj= 0 
+Call: snp_clean ~ 1 
+ 
+                R2.adjusted
+<All variables>  0.46192220
++ bio13          0.19276641
++ bio16          0.19038832
++ bio19          0.18735429
++ bio7           0.15978704
++ bio15          0.14612375
++ bio12          0.14115095
++ bio4           0.10839870
++ bio3           0.09065269
++ bio10          0.08284209
++ bio14          0.08028036
++ bio5           0.07980067
++ bio18          0.07289496
++ bio1           0.06474003
++ bio17          0.06290936
++ bio6           0.05875795
++ bio11          0.05692280
++ bio9           0.05403530
++ bio8           0.05293053
++ bio2           0.03962562
+<none>           0.00000000
+
+        Df    AIC      F Pr(>F)   
++ bio13  1 345.78 7.6864  0.002 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Step: R2.adj= 0.1927664 
+Call: snp_clean ~ bio13 
+ 
+                R2.adjusted
+<All variables>   0.4619222
++ bio15           0.2781071
++ bio10           0.2725819
++ bio18           0.2697227
++ bio5            0.2690260
++ bio1            0.2672052
++ bio14           0.2669841
++ bio17           0.2607850
++ bio11           0.2598793
++ bio6            0.2595692
++ bio12           0.2574687
++ bio9            0.2491996
++ bio3            0.2423638
++ bio2            0.2417267
++ bio7            0.2128730
++ bio8            0.2122159
++ bio19           0.2087762
++ bio4            0.2033380
++ bio16           0.2017864
+<none>            0.1927664
+
+        Df    AIC      F Pr(>F)   
++ bio15  1 343.45 4.1919  0.002 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Step: R2.adj= 0.2781071 
+Call: snp_clean ~ bio13 + bio15 
+ 
+                R2.adjusted
+<All variables>   0.4619222
++ bio10           0.3344784
++ bio5            0.3330529
++ bio1            0.3269869
++ bio11           0.3176904
++ bio6            0.3135886
++ bio18           0.3026609
++ bio8            0.3018090
++ bio17           0.2974890
++ bio12           0.2897940
++ bio9            0.2881075
++ bio14           0.2838231
++ bio7            0.2829474
++ bio4            0.2797936
++ bio19           0.2789568
+<none>            0.2781071
++ bio2            0.2761235
++ bio3            0.2742128
++ bio16           0.2717864
+
+        Df    AIC      F Pr(>F)   
++ bio10  1 341.95 3.2023  0.004 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Step: R2.adj= 0.3344784 
+Call: snp_clean ~ bio13 + bio15 + bio10 
+ 
+                R2.adjusted
+<All variables>   0.4619222
++ bio18           0.3675695
++ bio17           0.3553782
++ bio12           0.3490212
++ bio19           0.3465452
++ bio1            0.3464835
++ bio7            0.3458436
++ bio14           0.3441072
++ bio5            0.3439724
++ bio6            0.3425433
++ bio8            0.3415369
++ bio4            0.3403853
++ bio11           0.3387678
+<none>            0.3344784
++ bio3            0.3301032
++ bio9            0.3282112
++ bio2            0.3276317
++ bio16           0.3252323
+
+        Df    AIC      F Pr(>F)  
++ bio18  1 341.29 2.3081  0.012 *
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+> 
+> # ANOVA-like summary of selected variables
+> mod$anova
+                 R2.adj Df    AIC      F Pr(>F)   
++ bio13         0.19277  1 345.78 7.6864  0.002 **
++ bio15         0.27811  1 343.45 4.1919  0.002 **
++ bio10         0.33448  1 341.95 3.2023  0.004 **
+<All variables> 0.46192                           
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+> 
+> # Save 
+> save(RDA0, RDAfull, mod, file = "rda_clim_select_bioclim.rdat")
+> 
+> 
+> proc.time()
+      user     system    elapsed 
+150633.284   4260.366 156777.206 

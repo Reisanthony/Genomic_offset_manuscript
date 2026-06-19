@@ -1,0 +1,144 @@
+
+R version 4.2.2 (2022-10-31) -- "Innocent and Trusting"
+Copyright (C) 2022 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> #   Extract scaffold position identifiers for filtered SNPs used in downstream
+> #   genotype–environment association (GEA) analyses, grouped by chromosome.
+> 
+> library(data.table)
+> 
+> # Raw SNP allele counts (unfiltered)
+> # Reference allele counts (ad1) and alternate allele counts (ad2)
+> ad1_all_chrom <- fread("../genetic_data/allele_depth/ad1_filt_lycpool_allchrom.txt", header = FALSE)
+> ad2_all_chrom <- fread("../genetic_data/allele_depth/ad2_filt_lycpool_allchrom.txt", header = FALSE)
+> 
+> # Create scaffold identifiers in "scaffold_position" format
+> # Scaffold names
+> x <- ad2_all_chrom[[1]]       
+> # Positions (remove whitespace)
+> y <- trimws(ad2_all_chrom[[2]]) 
+> # Concatenate scaffold and position
+> orig_scaffold_names <- paste0(x, "_", y) 
+> length(orig_scaffold_names)
+[1] 16532251
+> head(orig_scaffold_names)
+[1] "Scaffold_1628;HRSCAF_2095_214"  "Scaffold_1628;HRSCAF_2095_245" 
+[3] "Scaffold_1628;HRSCAF_2095_1658" "Scaffold_1628;HRSCAF_2095_4916"
+[5] "Scaffold_1628;HRSCAF_2095_4929" "Scaffold_1628;HRSCAF_2095_4935"
+> 
+> 
+> 
+> 
+> # Filtered SNPs used in other GEA analyses
+> load("../genetic_data/clean_allele_frequency_estimates.RData")
+> # Filtered SNP IDs
+> scaffold_names <- colnames(snp_clean)
+> length(scaffold_names)
+[1] 16285847
+> head(scaffold_names)
+[1] "Scaffold_1628.HRSCAF_2095_214"  "Scaffold_1628.HRSCAF_2095_245" 
+[3] "Scaffold_1628.HRSCAF_2095_1658" "Scaffold_1628.HRSCAF_2095_4916"
+[5] "Scaffold_1628.HRSCAF_2095_4929" "Scaffold_1628.HRSCAF_2095_4935"
+> 
+> # Extract numeric scaffold IDs from filtered SNP names
+> scaffold <- as.numeric(gsub("Scaffold_([0-9]+).*", "\\1", scaffold_names))
+> 
+> # chromosome–scaffold mapping file
+> chrscaf <- read.csv("Lyc_chromosomes_scaffolds.csv")
+> 
+> 
+> final_scaffold_names <- list()
+> 
+> 
+> # extract snp names per chromosome
+> for (i in 1:nrow(chrscaf)) {
++ 
++   # Identify SNPs on this chromosome
++   chind <- which(scaffold == chrscaf$Scaffold[i])
++   if (length(chind) > 0) {
++     
++     ch <- snp_clean[, chind]           
++     ch_scaffold_names <- colnames(ch)
++     
++     message("Processing chromosome ", chrscaf$Chromosome[i], " (scaffold ", chrscaf$Scaffold[i], ")")
++ 
++     length(ch_scaffold_names)
++     head(ch_scaffold_names)
++     
++     # Replace dots with semicolons to match previous naming
++     ch_scaffold_names <- gsub("\\.", ";", ch_scaffold_names)
++     
++     # Match filtered SNPs with raw allele count data
++     # Using only SNPs that have been filtered across population and used for other GEA analysis
++     m <- match(ch_scaffold_names, orig_scaffold_names)
++     
++     # Extract corresponding raw allele depth rows
++     ad1_chrom <- as.data.frame(ad1_all_chrom[m, ])    
++     
++     # Reconstruct scaffold-position identifiers for each SNP 
++     chrom_scaffold_names <- paste0(ad1_chrom[, "V1"], "_", trimws(ad1_chrom[, "V2"]))
++ 
++     
++     # Scaffold names of filtered snp for this chromosome
++     final_scaffold_names[[chrscaf$Chromosome[i]]] <- chrom_scaffold_names
++   
++    }
++ }
+Processing chromosome 1 (scaffold 1628)
+Processing chromosome 2 (scaffold 11)
+Processing chromosome 3 (scaffold 1646)
+Processing chromosome 4 (scaffold 1648)
+Processing chromosome 5 (scaffold 1636)
+Processing chromosome 6 (scaffold 228)
+Processing chromosome 7 (scaffold 1642)
+Processing chromosome 8 (scaffold 1645)
+Processing chromosome 9 (scaffold 1641)
+Processing chromosome 10 (scaffold 1639)
+Processing chromosome 11 (scaffold 4)
+Processing chromosome 12 (scaffold 833)
+Processing chromosome 13 (scaffold 1632)
+Processing chromosome 14 (scaffold 1644)
+Processing chromosome 15 (scaffold 1640)
+Processing chromosome 16 (scaffold 503)
+Processing chromosome 17 (scaffold 309)
+Processing chromosome 18 (scaffold 1647)
+Processing chromosome 19 (scaffold 1638)
+Processing chromosome 20 (scaffold 588)
+Processing chromosome 21 (scaffold 1095)
+Processing chromosome 21B (scaffold 1633)
+Processing chromosome 22 (scaffold 1627)
+Processing chromosome Z (scaffold 1631)
+> 
+> 
+> # combine the chromosome 21
+> final_scaffold_names$`21` <- c(final_scaffold_names$`21`, final_scaffold_names$`21B`)
+> final_scaffold_names$`21B` <- NULL
+> length(final_scaffold_names)
+[1] 23
+> 
+> 
+> sum(lengths(final_scaffold_names))
+[1] 16285847
+> dim(snp_clean)
+[1]       29 16285847
+> 
+> save(final_scaffold_names, file = "snp_id_per_chromosome.RData")
+> 
+> proc.time()
+   user  system elapsed 
+256.648  10.767 269.500 

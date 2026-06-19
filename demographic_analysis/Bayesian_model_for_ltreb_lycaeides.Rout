@@ -1,0 +1,325 @@
+
+R version 4.2.2 (2022-10-31) -- "Innocent and Trusting"
+Copyright (C) 2022 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> # R script to run hierarchical models for LTREB butterfly data
+> # Load libraries
+> 
+> library(rstan)        
+Loading required package: StanHeaders
+
+rstan version 2.32.6 (Stan version 2.32.2)
+
+For execution on a local, multicore CPU with excess RAM we recommend calling
+options(mc.cores = parallel::detectCores()).
+To avoid recompilation of unchanged Stan programs, we recommend calling
+rstan_options(auto_write = TRUE)
+For within-chain threading using `reduce_sum()` or `map_rect()` Stan functions,
+change `threads_per_chain` option:
+rstan_options(threads_per_chain = 1)
+
+> rstan_options(auto_write = TRUE)                    
+> options(mc.cores = parallel::detectCores())  
+> library(bayesplot)    
+This is bayesplot version 1.12.0
+- Online documentation and vignettes at mc-stan.org/bayesplot
+- bayesplot theme set to bayesplot::theme_default()
+   * Does _not_ affect other ggplot2 plots
+   * See ?bayesplot_theme_set for details on theme setting
+> #library(rstanarm)  
+> library(maps)      
+> 
+> # Helper functions
+> # Standardize a numeric vector to mean=0, sd=1
+> stand <- function(x = NA) {
++   (x - mean(x, na.rm = TRUE)) / sd(x, na.rm = TRUE)
++ }
+> 
+> # Load LTREB data
+> dat <- read.csv("Montane_sites_2024_data.csv")
+> 
+> # observations per site
+> table(dat$site_name)
+
+  Castle Peak   Donner Pass Lang Crossing       Mt Rose Sierra Valley 
+        46291        108856        109841          6520        109175 
+   Washington 
+       116184 
+> 
+> # Filter for Lycaeides
+> dat <- dat[dat$genus_species %in% c("Lycaeides hybrid", "Lycaeides idas anna",
++   "Lycaeides melissa melissa"), ]
+> 
+> # Remove sites with very few observations 
+> # Sum presence/absence per site and species
+> site_species_sums <- tapply(dat$pa, list(dat$site_name, dat$genus_species), sum)
+> 
+> # Keep sites where at least one Lycaeides species observed > 10 times
+> siteskeep <- names(which(apply(site_species_sums, 1, function(x) any(x > 10))))
+> dat <- dat[dat$site_name %in% siteskeep, ]
+> 
+> # Dropping Mt Rose, its a new site and has only been visited for a few years
+> dat <- dat[!(dat$site_name %in% "Mt Rose"), ]
+> 
+> # Donner Pass has both idas and melissa
+> # melissa was only seen for a few years so i am dropping it
+> # Keep only Lycaeides idas, set melissa counts to 0
+> dat$pa[dat$site_name == "Donner Pass" & 
++            dat$genus_species == "Lycaeides melissa melissa"] <- 0
+> 
+> # Recalculate species sums after adjustment
+> site_species_sums <- tapply(dat$pa, list(dat$site_name, dat$genus_species), sum)
+> 
+> # Keep site-species combinations with > 10 observations
+> keep_combos <- which(site_species_sums > 10, arr.ind = TRUE)
+> keep_sites <- rownames(site_species_sums)[keep_combos[,1]]
+> keep_species <- colnames(site_species_sums)[keep_combos[,2]]
+> 
+> # Filter data to only include Lycaeides species at each site
+> dat <- dat[
++   mapply(function(site, species) {
++     any(site == keep_sites & species == keep_species)
++   }, dat$site_name, dat$genus_species),
++ ]
+> 
+> # Prepare covariates for Stan
+> bb <- as.matrix(stand(dat$Year))  
+> 
+> # Prepare Stan data list
+> D <- list(
++   X = bb,                              
++   N = length(bb),                      
++   K = 1,                               
++   S = length(unique(dat$site_name)),  
++   y = dat$pa,                         
++   ss = as.numeric(as.factor(dat$site_name))  
++ )
+> 
+> # Fit hierarchical model in Stan
+> 
+> fit <- stan("lycaeides_ltreb_model_fit.stan", data = D, iter = 20000, warmup = 10000)
+
+SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 1).
+Chain 1: 
+Chain 1: Gradient evaluation took 0.000947 seconds
+Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 9.47 seconds.
+Chain 1: Adjust your expectations accordingly!
+Chain 1: 
+Chain 1: 
+Chain 1: Iteration:     1 / 20000 [  0%]  (Warmup)
+
+SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 2).
+Chain 2: 
+Chain 2: Gradient evaluation took 0.000938 seconds
+Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 9.38 seconds.
+Chain 2: Adjust your expectations accordingly!
+Chain 2: 
+Chain 2: 
+Chain 2: Iteration:     1 / 20000 [  0%]  (Warmup)
+
+SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 3).
+Chain 3: 
+Chain 3: Gradient evaluation took 0.000963 seconds
+Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 9.63 seconds.
+Chain 3: Adjust your expectations accordingly!
+Chain 3: 
+Chain 3: 
+
+SAMPLING FOR MODEL 'anon_model' NOW (CHAIN 4).
+Chain 3: Iteration:     1 / 20000 [  0%]  (Warmup)
+Chain 4: 
+Chain 4: Gradient evaluation took 0.000929 seconds
+Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 9.29 seconds.
+Chain 4: Adjust your expectations accordingly!
+Chain 4: 
+Chain 4: 
+Chain 4: Iteration:     1 / 20000 [  0%]  (Warmup)
+Chain 4: Iteration:  2000 / 20000 [ 10%]  (Warmup)
+Chain 2: Iteration:  2000 / 20000 [ 10%]  (Warmup)
+Chain 3: Iteration:  2000 / 20000 [ 10%]  (Warmup)
+Chain 1: Iteration:  2000 / 20000 [ 10%]  (Warmup)
+Chain 4: Iteration:  4000 / 20000 [ 20%]  (Warmup)
+Chain 2: Iteration:  4000 / 20000 [ 20%]  (Warmup)
+Chain 1: Iteration:  4000 / 20000 [ 20%]  (Warmup)
+Chain 3: Iteration:  4000 / 20000 [ 20%]  (Warmup)
+Chain 1: Iteration:  6000 / 20000 [ 30%]  (Warmup)
+Chain 2: Iteration:  6000 / 20000 [ 30%]  (Warmup)
+Chain 4: Iteration:  6000 / 20000 [ 30%]  (Warmup)
+Chain 3: Iteration:  6000 / 20000 [ 30%]  (Warmup)
+Chain 1: Iteration:  8000 / 20000 [ 40%]  (Warmup)
+Chain 2: Iteration:  8000 / 20000 [ 40%]  (Warmup)
+Chain 4: Iteration:  8000 / 20000 [ 40%]  (Warmup)
+Chain 3: Iteration:  8000 / 20000 [ 40%]  (Warmup)
+Chain 1: Iteration: 10000 / 20000 [ 50%]  (Warmup)
+Chain 1: Iteration: 10001 / 20000 [ 50%]  (Sampling)
+Chain 2: Iteration: 10000 / 20000 [ 50%]  (Warmup)
+Chain 2: Iteration: 10001 / 20000 [ 50%]  (Sampling)
+Chain 1: Iteration: 12000 / 20000 [ 60%]  (Sampling)
+Chain 4: Iteration: 10000 / 20000 [ 50%]  (Warmup)
+Chain 4: Iteration: 10001 / 20000 [ 50%]  (Sampling)
+Chain 3: Iteration: 10000 / 20000 [ 50%]  (Warmup)
+Chain 3: Iteration: 10001 / 20000 [ 50%]  (Sampling)
+Chain 2: Iteration: 12000 / 20000 [ 60%]  (Sampling)
+Chain 1: Iteration: 14000 / 20000 [ 70%]  (Sampling)
+Chain 4: Iteration: 12000 / 20000 [ 60%]  (Sampling)
+Chain 3: Iteration: 12000 / 20000 [ 60%]  (Sampling)
+Chain 1: Iteration: 16000 / 20000 [ 80%]  (Sampling)
+Chain 2: Iteration: 14000 / 20000 [ 70%]  (Sampling)
+Chain 4: Iteration: 14000 / 20000 [ 70%]  (Sampling)
+Chain 1: Iteration: 18000 / 20000 [ 90%]  (Sampling)
+Chain 3: Iteration: 14000 / 20000 [ 70%]  (Sampling)
+Chain 2: Iteration: 16000 / 20000 [ 80%]  (Sampling)
+Chain 1: Iteration: 20000 / 20000 [100%]  (Sampling)
+Chain 1: 
+Chain 1:  Elapsed Time: 95.591 seconds (Warm-up)
+Chain 1:                86.513 seconds (Sampling)
+Chain 1:                182.104 seconds (Total)
+Chain 1: 
+Chain 4: Iteration: 16000 / 20000 [ 80%]  (Sampling)
+Chain 3: Iteration: 16000 / 20000 [ 80%]  (Sampling)
+Chain 2: Iteration: 18000 / 20000 [ 90%]  (Sampling)
+Chain 4: Iteration: 18000 / 20000 [ 90%]  (Sampling)
+Chain 2: Iteration: 20000 / 20000 [100%]  (Sampling)
+Chain 2: 
+Chain 2:  Elapsed Time: 97.765 seconds (Warm-up)
+Chain 2:                126.92 seconds (Sampling)
+Chain 2:                224.685 seconds (Total)
+Chain 2: 
+Chain 3: Iteration: 18000 / 20000 [ 90%]  (Sampling)
+Chain 4: Iteration: 20000 / 20000 [100%]  (Sampling)
+Chain 4: 
+Chain 4:  Elapsed Time: 114.065 seconds (Warm-up)
+Chain 4:                115.92 seconds (Sampling)
+Chain 4:                229.985 seconds (Total)
+Chain 4: 
+Chain 3: Iteration: 20000 / 20000 [100%]  (Sampling)
+Chain 3: 
+Chain 3:  Elapsed Time: 117.502 seconds (Warm-up)
+Chain 3:                137.719 seconds (Sampling)
+Chain 3:                255.221 seconds (Total)
+Chain 3: 
+Warning messages:
+1: There were 2587 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+2: Examine the pairs() plot to diagnose sampling problems
+ 
+> 
+> # Inspect model results
+> #print(fit, digits = 2)
+> #traceplot(fit, par = "beta")
+> #mcmc_dens(fit)
+> #mcmc_acf(fit)
+> 
+> # Check for divergent transitions
+> #sampler_params <- get_sampler_params(fit, inc_warmup = FALSE)
+> #sapply(sampler_params, function(x) sum(x[, "divergent__"]))
+> 
+> # Energy diagnostic plot
+> #mcmc_nuts_energy(as.matrix(fit))
+> 
+> # Posterior predictive checks
+> #pp_check(fit, fun = "dens_overlay")
+> #pp_check(fit)
+> 
+> # Extract and summarize site-level effects
+> st <- unique(dat$site_name)
+> betas <- extract(fit, "beta")[[1]]
+> all_beta <- apply(betas, 2, quantile, probs = c(.5, 0.05, 0.95))
+> beta <- all_beta[1,]
+> site_effects <- data.frame(site = st, beta = beta)
+> 
+> # Merge with site coordinates
+> lat <- c(39.3395, 39.3244, 39.3041, 39.32372, 39.5949, 39.3166)
+> long <- c(-120.3474, -120.3887, -120.6687, -119.9302, -120.3493, -120.8099)
+> site <- c("Castle Peak", "Donner Pass", "Lang Crossing", "Mt Rose", "Sierra Valley", "Washington")
+> ltreb <- data.frame(lat, long, site)
+> 
+> lc_ltreb_beta <- merge(ltreb, site_effects, by = "site")
+> lc_ltreb_beta$lat <- as.numeric(as.character(lc_ltreb_beta$lat))
+> lc_ltreb_beta$long <- as.numeric(as.character(lc_ltreb_beta$long))
+> lc_ltreb_beta$beta <- as.numeric(as.character(lc_ltreb_beta$beta))
+> 
+> # Save
+> save(lc_ltreb_beta, file = "lycaeides_ltreb_beta.RData")
+> 
+> # Plot site-level beta coefficients on a map
+> pdf("lycaeides_ltreb_beta.pdf")
+> 
+> # Prepare color scale for beta values
+> bet_vals <- as.numeric(lc_ltreb_beta$beta)
+> point_colors <- rep("white", length(bet_vals))
+> bet_vals[is.na(bet_vals)] <- 0
+> 
+> reds <- colorRampPalette(c("white", "red"))(100)
+> greens <- colorRampPalette(c("white", "green"))(100)
+> 
+> neg_vals <- bet_vals[bet_vals < 0]
+> pos_vals <- bet_vals[bet_vals > 0]
+> 
+> neg_range <- range(neg_vals)
+> pos_range <- range(pos_vals)
+> 
+> for (i in seq_along(bet_vals)) {
++   b <- bet_vals[i]
++   if (b < 0 && diff(neg_range) > 0) {
++     idx <- ceiling((1 - (b - neg_range[1]) / diff(neg_range)) * 99) + 1
++     point_colors[i] <- reds[idx]
++   } else if (b > 0 && diff(pos_range) > 0) {
++     idx <- ceiling((b - pos_range[1]) / diff(pos_range) * 99) + 1
++     point_colors[i] <- greens[idx]
++   } else if (b == 0) {
++     point_colors[i] <- "white"
++   } else {
++     point_colors[i] <- "gray90"
++   }
++ }
+> 
+> # Map boundaries
+> x1 <- -125; x2 <- -102; y1 <- 30; y2 <- 53
+> plot(seq(x1, x2, length=10), seq(y1, y2, length=10), type="n", axes=FALSE, xlab="", ylab="")
+> 
+> gray1 <- "gray98"
+> 
+> # Draw US states
+> states <- c("Arizona", "California", "Colorado", "Idaho", "Montana", 
++             "New mexico", "Nevada", "Oregon", "Utah", "Washington", "Wyoming")
+> for (s in states) {
++   map("state", s, xlim=c(x1,x2), ylim=c(y1,y2), fill=TRUE, col=gray1, add=TRUE)
++ }
+> 
+> # Add site points
+> points(lc_ltreb_beta$long, lc_ltreb_beta$lat, pch=25, bg=point_colors, col="black", lwd=0.75, cex=1)
+> 
+> # Add state labels
+> text_coords <- data.frame(
++   x = c(-113, -120, -103, -116.5, -108, -106, -116, -118, -113, -118, -108),
++   y = c(34, 37, 40, 48, 48, 34, 38, 44, 41, 47, 44),
++   label = c("AZ","CA","CO","ID","MT","NM","NV","OR","UT","WA","WY")
++ )
+> text(text_coords$x, text_coords$y, text_coords$label)
+> 
+> box(col="gray30")
+> dev.off()
+null device 
+          1 
+> 
+> 
+> proc.time()
+   user  system elapsed 
+898.076   0.959 265.018 

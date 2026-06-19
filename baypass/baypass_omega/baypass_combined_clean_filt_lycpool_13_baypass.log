@@ -1,0 +1,287 @@
+Running BayPass Version 3.1 with the following command line:
+../g_baypass -pooldatafile ../baypass_combined_clean_filt_lycpool_13.txt -poolsizefile ../baypass_autosomes_haploid_size.txt -outprefix baypass_combined_clean_filt_lycpool_13 -seed 100
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        Size of the data set 
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+ No of Markers                      =    627040
+ Total No of Populations            =        29
+ Data consists of read count only  (PoolSeq)
+
+ Haploid Sizes of the pools         =    96    96    96    66   100    98    96    72    96    96   112    96    96   126    96    96    96    96    96    64    92    92    96   118    48    96    96    96    96
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        READING READ COUNT DATA (PoolSeq)
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+Last  SNP ref. allele read count    30
+Last  SNP total coverage            30
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        Model Specifications
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+ -> Basic Mode (no covariate):
+  (*) Omega matrix is estimated with prior inv(Omega) ~ Wish_npop((1/rho)Id_npop,rho)  where rho=     1
+  (*) Parameters from the Pi prior dist. will be estimated
+  (*) Outlier detection: XtX stat. for each SNP        
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+           MCMC specifications
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+ Nb. of sampled parameter values       =     250
+ Thinning Rate                         =      20
+ Burn in Period Length                 =    1000
+ Max Number of Pilot runs              =      10
+ Pilot run Length                      =     100
+ R.N.G. seed                            =    100
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        PILOT RUNS
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+Initial Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     84.02722
+Pij min         =      0.00781  Pij max         =      0.99219  Average Pij     =      0.88832
+Pij_til min     =     -4.58033  Pij_til max     =      3.91400  Average Pij_til =     -0.00000
+PI min          =      0.01106  PI max          =      0.98664  Average PI      =      0.88832
+Pi_beta_p vals  =      1.33810      0.16823
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:    1
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     83.69789
+Pij min         =     -0.53363  Pij max         =      1.45778  Average Pij     =      0.89317
+Pij_til min     =     -6.28653  Pij_til max     =      3.56002  Average Pij_til =     -0.01546
+PI min          =      0.00026  PI max          =      0.99951  Average PI      =      0.89194
+Pi_beta_p vals  =      2.54648      0.44035
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.31758   mean updated delta_y  =   1.0
+      Mean Acceptance Rate for p_ij vectors  =  0.03452   mean updated delta_pij=   0.00942 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.09518   mean updated delta_pi =  0.11834
+      Mean Acceptance Rate b_mu              =  0.09000        updated delta    =  0.01125
+      Mean Acceptance Rate b_phi             =  0.04000        updated delta    =  0.11251
+
+iii) Running Time            :  0 d  0 h 21 min  1 sec
+     Estimated Remaining Time:  1 d  0 h 10 min 20 sec
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:    2
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     83.78700
+Pij min         =     -0.85703  Pij max         =      1.75885  Average Pij     =      0.89830
+Pij_til min     =     -6.05925  Pij_til max     =      4.10074  Average Pij_til =     -0.00915
+PI min          =      0.00020  PI max          =      0.99963  Average PI      =      0.89677
+Pi_beta_p vals  =      2.33629      0.39545
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.28991   mean updated delta_y  =   1.0
+      Mean Acceptance Rate for p_ij vectors  =  0.63878   mean updated delta_pij=   0.01894 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.30119   mean updated delta_pi =  0.09172
+      Mean Acceptance Rate b_mu              =  0.09000        updated delta    =  0.00253
+      Mean Acceptance Rate b_phi             =  0.07000        updated delta    =  0.02025
+
+iii) Running Time            :  0 d  0 h 41 min 49 sec
+     Estimated Remaining Time:  0 d 23 h 41 min 59 sec
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:    3
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     83.89309
+Pij min         =     -0.96753  Pij max         =      1.89273  Average Pij     =      0.90660
+Pij_til min     =     -5.43353  Pij_til max     =      4.13132  Average Pij_til =      0.04531
+PI min          =      0.00020  PI max          =      0.99985  Average PI      =      0.89993
+Pi_beta_p vals  =      2.23516      0.37333
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.26114   mean updated delta_y  =   1.1
+      Mean Acceptance Rate for p_ij vectors  =  0.32481   mean updated delta_pij=   0.02163 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.36941   mean updated delta_pi =  0.08701
+      Mean Acceptance Rate b_mu              =  0.25000        updated delta    =  0.00148
+      Mean Acceptance Rate b_phi             =  0.11000        updated delta    =  0.00547
+
+iii) Running Time            :  0 d  1 h  2 min 17 sec
+     Estimated Remaining Time:  0 d 23 h 11 min 18 sec
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:    4
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     83.96595
+Pij min         =     -0.95509  Pij max         =      2.02584  Average Pij     =      0.91368
+Pij_til min     =     -5.71455  Pij_til max     =      4.54639  Average Pij_til =      0.09752
+PI min          =      0.00012  PI max          =      0.99986  Average PI      =      0.90027
+Pi_beta_p vals  =      2.25666      0.37641
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.24453   mean updated delta_y  =   1.1
+      Mean Acceptance Rate for p_ij vectors  =  0.24272   mean updated delta_pij=   0.02136 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.42200   mean updated delta_pi =  0.09258
+      Mean Acceptance Rate b_mu              =  0.36000        updated delta    =  0.00123
+      Mean Acceptance Rate b_phi             =  0.33000        updated delta    =  0.00418
+
+iii) Running Time            :  0 d  1 h 22 min 32 sec
+     Estimated Remaining Time:  0 d 22 h 41 min 56 sec
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:    5
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     83.99908
+Pij min         =     -1.03281  Pij max         =      2.22779  Average Pij     =      0.91833
+Pij_til min     =     -6.72785  Pij_til max     =      4.54462  Average Pij_til =      0.13036
+PI min          =      0.00010  PI max          =      0.99989  Average PI      =      0.89924
+Pi_beta_p vals  =      2.31179      0.38504
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.23775   mean updated delta_y  =   1.2
+      Mean Acceptance Rate for p_ij vectors  =  0.26549   mean updated delta_pij=   0.02201 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.45415   mean updated delta_pi =  0.10188
+      Mean Acceptance Rate b_mu              =  0.39000        updated delta    =  0.00111
+      Mean Acceptance Rate b_phi             =  0.37000        updated delta    =  0.00358
+
+iii) Running Time            :  0 d  1 h 42 min 44 sec
+     Estimated Remaining Time:  0 d 22 h 15 min 36 sec
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:    6
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     84.01360
+Pij min         =     -1.29824  Pij max         =      2.34622  Average Pij     =      0.92168
+Pij_til min     =     -6.17366  Pij_til max     =      4.69161  Average Pij_til =      0.15179
+PI min          =      0.00012  PI max          =      0.99989  Average PI      =      0.89827
+Pi_beta_p vals  =      2.36473      0.39184
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.23454   mean updated delta_y  =   1.3
+      Mean Acceptance Rate for p_ij vectors  =  0.25225   mean updated delta_pij=   0.02199 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.46156   mean updated delta_pi =  0.10998
+      Mean Acceptance Rate b_mu              =  0.49000        updated delta    =  0.00125
+      Mean Acceptance Rate b_phi             =  0.41000        updated delta    =  0.00338
+
+iii) Running Time            :  0 d  2 h  2 min 57 sec
+     Estimated Remaining Time:  0 d 21 h 51 min 29 sec
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:    7
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     84.02083
+Pij min         =     -1.37348  Pij max         =      2.72726  Average Pij     =      0.92423
+Pij_til min     =     -5.87479  Pij_til max     =      5.09751  Average Pij_til =      0.16659
+PI min          =      0.00016  PI max          =      0.99990  Average PI      =      0.89742
+Pi_beta_p vals  =      2.42656      0.40052
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.23237   mean updated delta_y  =   1.3
+      Mean Acceptance Rate for p_ij vectors  =  0.25709   mean updated delta_pij=   0.02218 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.46192   mean updated delta_pi =  0.11632
+      Mean Acceptance Rate b_mu              =  0.41000        updated delta    =  0.00118
+      Mean Acceptance Rate b_phi             =  0.43000        updated delta    =  0.00335
+
+iii) Running Time            :  0 d  2 h 23 min 12 sec
+     Estimated Remaining Time:  0 d 21 h 28 min 55 sec
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:    8
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     84.02439
+Pij min         =     -1.47269  Pij max         =      2.91019  Average Pij     =      0.92639
+Pij_til min     =     -6.27118  Pij_til max     =      5.30534  Average Pij_til =      0.17817
+PI min          =      0.00015  PI max          =      0.99990  Average PI      =      0.89662
+Pi_beta_p vals  =      2.44755      0.40594
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.23058   mean updated delta_y  =   1.4
+      Mean Acceptance Rate for p_ij vectors  =  0.25348   mean updated delta_pij=   0.02221 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.46048   mean updated delta_pi =  0.12139
+      Mean Acceptance Rate b_mu              =  0.41000        updated delta    =  0.00112
+      Mean Acceptance Rate b_phi             =  0.45000        updated delta    =  0.00347
+
+iii) Running Time            :  0 d  2 h 43 min 31 sec
+     Estimated Remaining Time:  0 d 21 h  7 min 16 sec
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:    9
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     84.02632
+Pij min         =     -1.46829  Pij max         =      3.18531  Average Pij     =      0.92824
+Pij_til min     =     -6.17752  Pij_til max     =      5.65683  Average Pij_til =      0.18754
+PI min          =      0.00013  PI max          =      0.99990  Average PI      =      0.89589
+Pi_beta_p vals  =      2.49544      0.41281
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.22901   mean updated delta_y  =   1.5
+      Mean Acceptance Rate for p_ij vectors  =  0.25428   mean updated delta_pij=   0.02229 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.45859   mean updated delta_pi =  0.12556
+      Mean Acceptance Rate b_mu              =  0.44000        updated delta    =  0.00113
+      Mean Acceptance Rate b_phi             =  0.52000        updated delta    =  0.00413
+
+iii) Running Time            :  0 d  3 h  3 min 52 sec
+     Estimated Remaining Time:  0 d 20 h 46 min 14 sec
+
+!!!!!!!!!!!!!!!!!!!
+## PILOT RUN:   10
+!!!!!!!!!!!!!!!!!!!
+
+i)   Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     84.02822
+Pij min         =     -1.84008  Pij max         =      2.98664  Average Pij     =      0.92991
+Pij_til min     =     -6.48575  Pij_til max     =      5.84468  Average Pij_til =      0.19567
+PI min          =      0.00010  PI max          =      0.99990  Average PI      =      0.89514
+Pi_beta_p vals  =      2.53490      0.41874
+
+ii)  Acceptance Rates (before adjustment):
+      Mean Acceptance Rate for Y             =  0.22768   mean updated delta_y  =   1.5
+      Mean Acceptance Rate for p_ij vectors  =  0.25355   mean updated delta_pij=   0.02236 (associated to read/allele count data)
+      Mean Acceptance Rate Pi                =  0.45747   mean updated delta_pi =  0.12931
+      Mean Acceptance Rate b_mu              =  0.38000        updated delta    =  0.00099
+      Mean Acceptance Rate b_phi             =  0.48000        updated delta    =  0.00456
+
+iii) Running Time            :  0 d  3 h 24 min 16 sec
+     Estimated Remaining Time:  0 d 20 h 25 min 38 sec
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        BURN-IN
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+Node Values:
+Yij min         =        0.0    Yij max         =      126.0    Average Yij     =     84.03155
+Pij min         =     -2.23203  Pij max         =      3.97249  Average Pij     =      0.94055
+Pij_til min     =     -6.65143  Pij_til max     =      7.15330  Average Pij_til =      0.23945
+PI min          =      0.00015  PI max          =      0.99990  Average PI      =      0.88985
+Pi_beta_p vals  =      2.83457      0.46662
+
+Running Time            :  0 d  6 h 48 min 33 sec
+Estimated Remaining Time:  0 d 17 h  1 min 23 sec
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        MCMC CHAIN
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+      Mean Final Acceptance Rate Y    =  0.22537
+      Mean Final Acceptance Rate Pij  =  0.25663
+      Mean Final Acceptance Rate Pi   =  0.55508
+      Mean Final Acceptance Rate b_mu =  0.45640
+      Mean Final Acceptance Rate b_phi=  0.37100
+
+Analysis completed in  0 d 23 h 55 min 38 sec

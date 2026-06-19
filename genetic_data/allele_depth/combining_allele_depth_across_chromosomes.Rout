@@ -1,0 +1,64 @@
+
+R version 4.2.2 (2022-10-31) -- "Innocent and Trusting"
+Copyright (C) 2022 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> library(data.table)
+> 
+> 
+> # Allele depth files
+> # AD1 files (reference allele)
+> ad1_files <- list.files(pattern = "ad1_filt")
+> 
+> # AD2 files (alternate allele)
+> ad2_files <- gsub("ad1", "ad2", ad1_files)
+> 
+> # Combine all AD1 files
+> ad1_all_chrom <- rbindlist(
++   lapply(ad1_files, fread, header = FALSE),
++   use.names = FALSE
++ )
+> 
+> # Combine all AD2 files
+> ad2_all_chrom <- rbindlist(
++   lapply(ad2_files, fread, header = FALSE),
++   use.names = FALSE
++ )
+> 
+> # Reference allele (AD1)
+> fwrite(
++   ad1_all_chrom,
++   file = "ad1_filt_lycpool_allchrom.txt",
++   col.names = FALSE,
++   row.names = FALSE,
++   sep = "\t",
++   quote = FALSE
++ )
+> 
+> # Alternate allele (AD2)
+> fwrite(
++   ad2_all_chrom,
++   file = "ad2_filt_lycpool_allchrom.txt",
++   col.names = FALSE,
++   row.names = FALSE,
++   sep = "\t",
++   quote = FALSE
++ )
+> 
+> proc.time()
+   user  system elapsed 
+ 35.230   8.642  50.726 

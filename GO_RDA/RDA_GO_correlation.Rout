@@ -1,0 +1,221 @@
+
+R version 4.2.2 (2022-10-31) -- "Innocent and Trusting"
+Copyright (C) 2022 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> # Correlation of RDA global offsets across SNP sets
+> 
+> # This script computes and visualizes Spearman correlations
+> # among RDA-derived Global Offsets and RDA residual offsets
+> # obtained from different SNP sets (full, outlier-based,
+> # and random subsets).
+> 
+> # Library
+> library(corrplot)
+corrplot 0.95 loaded
+> 
+> # Correlation of RDA residual global offsets
+> # Full SNP set
+> load("rda_go_full.RData")
+> r1 <- rda_residual_current
+> 
+> # Outlier SNP sets identified by different methods
+> load("rda_go_pRDA.RData")
+> r2 <- rda_residual_current
+> 
+> load("rda_go_RDA.RData")
+> r3 <- rda_residual_current
+> 
+> load("rda_go_lfmm.RData")
+> r4 <- rda_residual_current
+> 
+> load("rda_go_baypass.RData")
+> r5 <- rda_residual_current
+> 
+> load("rda_go_common.RData")
+> r6 <- rda_residual_current
+> 
+> # Random SNP subsets
+> load("rda_go_big_random_subset.RData")
+> r7 <- rda_residual_current
+> 
+> load("rda_go_small_random_subset.RData")
+> r8 <- rda_residual_current
+> 
+> load("rda_go_non_outlier_big_random_subset.RData")
+> r9 <- rda_residual_current
+> 
+> load("rda_go_non_outlier_small_random_subset.RData")
+> r10 <- rda_residual_current
+> 
+> 
+> # Combine residual offsets into a single matrix 
+> resid_go <- cbind(
++   r1$Global_offset_3,
++   r2$Global_offset_3,
++   r3$Global_offset_3,
++   r4$Global_offset_3,
++   r5$Global_offset_3,
++   r6$Global_offset_3,
++   r7$Global_offset_3,
++   r8$Global_offset_3,
++   r9$Global_offset_3,
++   r10$Global_offset_3
++ )
+> 
+> colnames(resid_go) <- c(
++   "Full",
++   "pRDA",
++   "RDA",
++   "LFMM",
++   "Baypass",
++   "Common",
++   "Big-full",
++   "Small-full",
++   "Big-nonout",
++   "Small-nonout"
++ )
+> 
+> # Spearman correlation matrix 
+> resid_go_cor <- cor(resid_go, method = "spearman")
+> 
+> 
+> 
+> # Correlation of RDA global offsets
+> 
+> # Full SNP set
+> load("rda_go_full.RData")
+> r1 <- rda_go
+> 
+> # Outlier SNP sets identified by different methods
+> load("rda_go_pRDA.RData")
+> r2 <- rda_go
+> 
+> load("rda_go_RDA.RData")
+> r3 <- rda_go
+> 
+> load("rda_go_lfmm.RData")
+> r4 <- rda_go
+> 
+> load("rda_go_baypass.RData")
+> r5 <- rda_go
+> 
+> load("rda_go_common.RData")
+> r6 <- rda_go
+> 
+> # Random SNP subsets
+> load("rda_go_big_random_subset.RData")
+> r7 <- rda_go
+> 
+> load("rda_go_small_random_subset.RData")
+> r8 <- rda_go
+> 
+> load("rda_go_non_outlier_big_random_subset.RData")
+> r9 <- rda_go
+> 
+> load("rda_go_non_outlier_small_random_subset.RData")
+> r10 <- rda_go
+> 
+> 
+> # Combine global offsets into a single matrix 
+> 
+> GO_go <- cbind(
++   r1$Global_offset,
++   r2$Global_offset,
++   r3$Global_offset,
++   r4$Global_offset,
++   r5$Global_offset,
++   r6$Global_offset,
++   r7$Global_offset,
++   r8$Global_offset,
++   r9$Global_offset,
++   r10$Global_offset
++ )
+> 
+> colnames(GO_go) <- c(
++   "Full",
++   "pRDA",
++   "RDA",
++   "LFMM",
++   "Baypass",
++   "Common",
++   "Big-full",
++   "Small-full",
++   "Big-nonout",
++   "Small-nonout"
++ )
+> 
+> # Spearman correlation matrix 
+> GO_go_cor <- cor(GO_go, method = "spearman")
+> 
+> 
+> 
+> 
+> 
+> 
+> pdf("RDA_GO_correlation.pdf", width = 20, height = 20)
+> layout(matrix(c(1, 2), nrow = 1))
+> par(mar = c(3, 4.5, 4.5, 4.5))
+> 
+> # Color palette
+> col_fun <- colorRampPalette(
++   c("#BB4444", "#EE9988", "#FFFFFF", "#77AADD", "#4477AA")
++ )
+> 
+> # (a) Residual global offsets 
+> corrplot(
++   resid_go_cor,
++   method = "color",
++   col = col_fun(200),
++   type = "upper",
++   addCoef.col = "black",
++   tl.col = "black",
++   tl.srt = 45,
++   diag = FALSE,
++   cl.pos = "n",
++   tl.cex = 1.8,
++   number.cex = 2.0
++ )
+> 
+> mtext("(a) Residual", side = 3, line = 0.3, adj = 0, cex = 2)
+> 
+> 
+> # (b) RDA Global Offsets 
+> corrplot(
++   GO_go_cor,
++   method = "color",
++   col = col_fun(200),
++   type = "upper",
++   addCoef.col = "black",
++   tl.col = "black",
++   tl.srt = 45,
++   diag = FALSE,
++   cl.pos = "n",
++   tl.cex = 1.8,
++   number.cex = 2.0
++ )
+> 
+> mtext("(b) GO", side = 3, line = 0.3, adj = 0, cex = 2)
+> 
+> dev.off()
+null device 
+          1 
+> 
+> 
+> proc.time()
+   user  system elapsed 
+635.491  28.124 665.439 
